@@ -14,13 +14,8 @@ final class RitualViewController: BaseViewController {
 
     private enum Layout {
         static let mournySize: CGFloat    = 80
-        static let landingOffset: CGFloat = 20   // 1링 시작 여백 (radius 바깥)
-        static let landingStep: CGFloat   = 55   // 링 간격 (혼잡 시 바깥으로 이동)
-        static let maxRings: Int          = 5    // 최대 링 수
-        static let minSpacing: CGFloat    = 55   // 착지점 간 최소 거리
         static let entryMargin: CGFloat   = 60   // 화면 밖 시작 여백
         static let randomJitter: CGFloat  = 40   // 진입 X/Y 흔들림 범위
-        static let angleJitter: CGFloat   = 0.7  // 착지 각도 흔들림 (rad)
         static let minGridItemSize: CGFloat = 30  // 그리드 최소 아이템 크기
         static let gridOverlap: CGFloat     = -15 // 아이템 간 겹침 (음수 = overlap)
     }
@@ -30,10 +25,10 @@ final class RitualViewController: BaseViewController {
     private weak var coordinator: RitualCoordinating?
     private let viewModel: RitualViewModel
     private lazy var contentView = RitualView()
+    private let landingLayout = MournyLandingLayout()
 
     private var mournyViews: [UIImageView]  = []
     private var mournySpawns: [MournySpawn] = []
-    private var landingPoints: [CGPoint]    = []
     private var isDone = false
 
     // MARK: - Grass
@@ -162,7 +157,6 @@ final class RitualViewController: BaseViewController {
         view.insertSubview(imageView, belowSubview: contentView.sunContainerView)
         mournyViews.append(imageView)
         mournySpawns.append(spawn)
-        landingPoints.append(landing)
 
         UIView.animate(
             withDuration: 3.0,
@@ -397,14 +391,14 @@ final class RitualViewController: BaseViewController {
                 x: center.x + CGFloat.random(in: -Layout.randomJitter...Layout.randomJitter),
                 y: -Layout.entryMargin
             )
-            return (start, bestLanding(center: center, radius: radius, baseAngle: -.pi / 2, scale: scale))
+            return (start, landingLayout.nextLanding(baseAngle: -.pi / 2, center: center, radius: radius, scale: scale))
 
         case .back:
             let start = CGPoint(
                 x: center.x + CGFloat.random(in: -Layout.randomJitter...Layout.randomJitter),
                 y: bounds.height + Layout.entryMargin
             )
-            return (start, bestLanding(center: center, radius: radius, baseAngle: .pi / 2, scale: scale))
+            return (start, landingLayout.nextLanding(baseAngle: .pi / 2, center: center, radius: radius, scale: scale))
 
         case .horizontal(let fromLeft):
             let start = CGPoint(
@@ -412,55 +406,8 @@ final class RitualViewController: BaseViewController {
                 y: center.y + CGFloat.random(in: -Layout.randomJitter...Layout.randomJitter)
             )
             let baseAngle: CGFloat = fromLeft ? .pi : 0
-            return (start, bestLanding(center: center, radius: radius, baseAngle: baseAngle, scale: scale))
+            return (start, landingLayout.nextLanding(baseAngle: baseAngle, center: center, radius: radius, scale: scale))
         }
-    }
-
-    /// 안쪽 링부터 균등 각도 스윕으로 빈 자리를 확실히 탐색.
-    /// 랜덤 샘플링 대신 균등 분할로 각 링의 빈 자리를 놓치지 않음.
-    /// 스케일이 작을수록 필요 간격이 줄어 이미 채워진 링에도 진입 가능.
-    private func bestLanding(center: CGPoint, radius: CGFloat, baseAngle: CGFloat, scale: CGFloat) -> CGPoint {
-        let effectiveSpacing = Layout.minSpacing * scale  // 스케일 비례 최소 간격
-        let sweepCount = 36  // 각도 균등 분할 수 (해상도)
-
-        for ring in 0..<Layout.maxRings {
-            let dist = radius + Layout.landingOffset + CGFloat(ring) * Layout.landingStep
-            // jitter 범위를 sweepCount 등분하여 균등하게 탐색
-            let candidates = (0..<sweepCount).map { i -> CGPoint in
-                let t = CGFloat(i) / CGFloat(sweepCount - 1)
-                let angle = baseAngle + (-Layout.angleJitter + t * 2 * Layout.angleJitter)
-                return landingPoint(center: center, distance: dist, angle: angle)
-            }
-            let valid = candidates.filter { distanceToNearest($0) >= effectiveSpacing }
-            if let best = valid.max(by: { distanceToNearest($0) < distanceToNearest($1) }) {
-                return best
-            }
-        }
-        // 모든 링이 꽉 찬 경우 가장 바깥 링에서 최선 선택
-        let dist = radius + Layout.landingOffset + CGFloat(Layout.maxRings - 1) * Layout.landingStep
-        var best = landingPoint(center: center, distance: dist, angle: baseAngle)
-        var bestDist = distanceToNearest(best)
-        for i in 0..<sweepCount {
-            let t = CGFloat(i) / CGFloat(sweepCount - 1)
-            let angle = baseAngle + (-Layout.angleJitter + t * 2 * Layout.angleJitter)
-            let candidate = landingPoint(center: center, distance: dist, angle: angle)
-            let d = distanceToNearest(candidate)
-            if d > bestDist { bestDist = d; best = candidate }
-        }
-        return best
-    }
-
-    private func distanceToNearest(_ point: CGPoint) -> CGFloat {
-        landingPoints
-            .map { hypot($0.x - point.x, $0.y - point.y) }
-            .min() ?? .greatestFiniteMagnitude
-    }
-
-    private func landingPoint(center: CGPoint, distance: CGFloat, angle: CGFloat) -> CGPoint {
-        CGPoint(
-            x: center.x + cos(angle) * distance,
-            y: center.y + sin(angle) * distance
-        )
     }
 
     // MARK: - Last Words Auto Scroll

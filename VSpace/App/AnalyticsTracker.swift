@@ -25,6 +25,7 @@ enum AnalyticsEvent: Equatable {
     case ritualStarted(source: String)                  // "creation" | "status"
     case ritualCompleted
     case completedKeepsakeRevisited
+    case shareImageTapped(source: String)                // "detail"
 
     var name: String {
         switch self {
@@ -41,6 +42,7 @@ enum AnalyticsEvent: Equatable {
         case .ritualStarted:                return "ritual_started"
         case .ritualCompleted:              return "ritual_completed"
         case .completedKeepsakeRevisited:   return "completed_keepsake_revisited"
+        case .shareImageTapped:             return "share_image_tapped"
         }
     }
 
@@ -51,6 +53,8 @@ enum AnalyticsEvent: Equatable {
         case .formInputAction(let step, let action):
             return ["step": step, "action": action]
         case .ritualStarted(let source):
+            return ["source": source]
+        case .shareImageTapped(let source):
             return ["source": source]
         default:
             return nil

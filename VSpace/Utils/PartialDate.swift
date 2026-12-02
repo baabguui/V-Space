@@ -43,8 +43,27 @@ struct PartialDate: Equatable {
         return String(format: "%04d.%02d.%02d", year, month, day)
     }
 
-    /// 두 PartialDate 간 근사 기간: "약 2년 3개월 동안" 반환 (nil = 계산 불가)
-    static func approximateDuration(from: PartialDate, to: PartialDate) -> String? {
+    /// "2024년", "2024년 11월", "2024년 11월 15일" 형식 반환 (year == 0이면 `formatted(isDisposal:)`와 동일한 미상 문구)
+    func formattedKorean(isDisposal: Bool = false) -> String {
+        if year == 0 {
+            return isDisposal
+                ? NSLocalizedString("common.undecidedDate", comment: "미정")
+                : NSLocalizedString("common.unknownDate", comment: "기억 안남")
+        }
+
+        if month == 0 {
+            return "\(year)년"
+        }
+
+        if day == 0 {
+            return "\(year)년 \(month)월"
+        }
+
+        return "\(year)년 \(month)월 \(day)일"
+    }
+
+    /// 두 PartialDate 간 근사 기간의 숫자 파트만 조합: "2년 3개월" 반환 (nil = 계산 불가)
+    static func durationParts(from: PartialDate, to: PartialDate) -> String? {
         // 둘 중 하나라도 연도가 없으면 계산 불가
         guard from.year > 0, to.year > 0 else { return nil }
 
@@ -60,17 +79,22 @@ struct PartialDate: Equatable {
         let years = totalMonths / 12
         let months = totalMonths % 12
 
-        var durationParts: [String] = []
+        var parts: [String] = []
         if years > 0 {
-            durationParts.append(String(format: NSLocalizedString("common.durationYear", comment: ""), years))
+            parts.append(String(format: NSLocalizedString("common.durationYear", comment: ""), years))
         }
         if months > 0 {
-            durationParts.append(String(format: NSLocalizedString("common.durationMonth", comment: ""), months))
+            parts.append(String(format: NSLocalizedString("common.durationMonth", comment: ""), months))
         }
 
-        if durationParts.isEmpty { return nil }
+        if parts.isEmpty { return nil }
 
-        let durationStr = durationParts.joined(separator: " ")
+        return parts.joined(separator: " ")
+    }
+
+    /// 두 PartialDate 간 근사 기간: "약 2년 3개월 동안" 반환 (nil = 계산 불가)
+    static func approximateDuration(from: PartialDate, to: PartialDate) -> String? {
+        guard let durationStr = durationParts(from: from, to: to) else { return nil }
         return String(format: NSLocalizedString("common.approximateDuration", comment: ""), durationStr)
     }
 }

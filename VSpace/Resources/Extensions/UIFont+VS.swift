@@ -10,6 +10,7 @@ extension UIFont {
         let name: String
         switch weight {
         case .semibold: name = "Pretendard-SemiBold"
+        case .medium:   name = "Pretendard-Medium"
         default:        name = "Pretendard-Regular"
         }
         return UIFont(name: name, size: size) ?? .systemFont(ofSize: size, weight: weight)
