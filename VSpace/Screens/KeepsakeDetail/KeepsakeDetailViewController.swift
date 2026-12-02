@@ -20,6 +20,10 @@ final class KeepsakeDetailViewController: BaseViewController {
     private var isFlipping    = false
     private let deleteTapSubject = PublishSubject<Void>()
 
+    /// 공유 시트에서 이미지와 함께 보내는 앱스토어 링크 — "사진으로 저장" 활동은 URL 항목을
+    /// 무시하고 이미지만 받으므로, 다른 공유 대상(카카오톡/메시지 등)에만 자연히 같이 전달된다
+    private static let appStoreURL = URL(string: "https://apps.apple.com/kr/app/v-space/id6761321363")!
+
     // MARK: - Init
 
     init(coordinator: KeepsakeDetailCoordinating, viewModel: KeepsakeDetailViewModel) {
@@ -125,6 +129,49 @@ final class KeepsakeDetailViewController: BaseViewController {
                 self?.showDeleteConfirmAlert()
             })
             .disposed(by: disposeBag)
+
+        contentView.shareButton.rx.tap
+            .observe(on: MainScheduler.instance)
+            .subscribe(onNext: { [weak self] in
+                self?.shareCardImage()
+            })
+            .disposed(by: disposeBag)
+    }
+
+    private func shareCardImage() {
+        AnalyticsTracker.shared.log(.shareImageTapped(source: "detail"))
+        let image = ShareImageRenderer.makeImage(
+            thumbnail: viewModel.thumbnailImage,
+            mournyCount: viewModel.mournyCount,
+            cardText: viewModel.shareCardText,
+            dateText: viewModel.ritualDateText
+        )
+
+        // UIImage를 바로 넘기면 공유 시트 상단 프리뷰가 비어 보이므로, 임시 PNG 파일로 저장해서
+        // 그 파일 URL을 공유 항목으로 넘긴다 (공유 완료 시 임시 파일은 삭제)
+        guard let data = image.pngData() else { return }
+        let fileURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString)
+            .appendingPathExtension("png")
+        do {
+            try data.write(to: fileURL)
+        } catch {
+            return
+        }
+
+        let activityVC = UIActivityViewController(
+            activityItems: [fileURL, Self.appStoreURL],
+            applicationActivities: nil
+        )
+        activityVC.completionWithItemsHandler = { [weak self] activityType, completed, _, _ in
+            try? FileManager.default.removeItem(at: fileURL)
+            guard completed else { return }
+            let messageKey = activityType == .saveToCameraRoll
+                ? "shareImage.toast.saved"
+                : "shareImage.toast.shared"
+            self?.showToast(NSLocalizedString(messageKey, comment: ""))
+        }
+        present(activityVC, animated: true)
     }
 
     /// 삭제 확인 알럿을 표시합니다. 확인 시 파일과 Realm 데이터를 모두 삭제하고 홈으로 이동합니다

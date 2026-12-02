@@ -32,6 +32,8 @@ final class KeepsakeDetailViewModel {
     let ritualDateText: String
     let mournyCountText: String
     let mournyImageNames: [String]
+    let mournyCount: Int
+    let shareCardText: String
     let showsCloseButton: Bool
 
     // MARK: - Original Content
@@ -138,9 +140,12 @@ final class KeepsakeDetailViewModel {
 
         let count = keepsake?.mournyCount ?? 0
         self.mournyCountText = String(format: NSLocalizedString("keepsakeDetail.label.mournyCount", comment: ""), count)
+        self.mournyCount = count
 
         let pool = ["frontMournyA", "frontMournyB", "frontMournyC", "horizontalMournyA", "horizontalMournyB"]
         self.mournyImageNames = (0..<min(count, 9)).map { _ in pool.randomElement()! }
+
+        self.shareCardText = keepsake.map { ShareCardTextFormatter.make(keepsake: $0) } ?? ""
     }
 
     // MARK: - Helpers

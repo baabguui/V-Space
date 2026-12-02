@@ -37,6 +37,40 @@ final class PartialDateTests: XCTestCase {
         XCTAssertEqual(date.formatted(), "2024.03.05")
     }
 
+    // MARK: - formattedKorean
+
+    func test_formattedKorean_yearZero_notDisposal_returnsUnknownDateString() {
+        let date = PartialDate(year: 0, month: 0, day: 0)
+
+        let expected = NSLocalizedString("common.unknownDate", comment: "")
+        XCTAssertEqual(date.formattedKorean(isDisposal: false), expected)
+    }
+
+    func test_formattedKorean_yearZero_disposal_returnsUndecidedDateString() {
+        let date = PartialDate(year: 0, month: 0, day: 0)
+
+        let expected = NSLocalizedString("common.undecidedDate", comment: "")
+        XCTAssertEqual(date.formattedKorean(isDisposal: true), expected)
+    }
+
+    func test_formattedKorean_yearOnly_returnsYearWithEonUnit() {
+        let date = PartialDate(year: 2024, month: 0, day: 0)
+
+        XCTAssertEqual(date.formattedKorean(), "2024년")
+    }
+
+    func test_formattedKorean_yearAndMonth_dayZero_returnsYearAndMonth() {
+        let date = PartialDate(year: 2024, month: 3, day: 0)
+
+        XCTAssertEqual(date.formattedKorean(), "2024년 3월")
+    }
+
+    func test_formattedKorean_fullDate_returnsYearMonthDay() {
+        let date = PartialDate(year: 2024, month: 3, day: 5)
+
+        XCTAssertEqual(date.formattedKorean(), "2024년 3월 5일")
+    }
+
     // MARK: - approximateDuration
 
     func test_approximateDuration_fromYearZero_returnsNil() {

@@ -32,6 +32,8 @@ final class KeepsakeDetailView: UIView {
         return v
     }()
 
+    let shareButton = VRoundButton(style: .white, size: .small, iconName: "square.and.arrow.up")
+
     // MARK: - Front Card
 
     let frontCardView: UIView = {
@@ -205,6 +207,7 @@ final class KeepsakeDetailView: UIView {
 
     private func setupSubviews() {
         addSubview(cardSceneView)
+        addSubview(shareButton)
 
         lastWordsContentView.addSubview(lastWordsLabel)
         lastWordsScrollView.addSubview(lastWordsContentView)
@@ -236,6 +239,12 @@ final class KeepsakeDetailView: UIView {
 
         frontCardView.snp.makeConstraints { $0.edges.equalToSuperview() }
         backCardView.snp.makeConstraints  { $0.edges.equalToSuperview() }
+
+        shareButton.snp.makeConstraints {
+            $0.centerX.equalToSuperview()
+            $0.top.equalTo(cardSceneView.snp.bottom).offset(24)
+            $0.bottom.lessThanOrEqualTo(safeAreaLayoutGuide).inset(20)
+        }
 
         // Front card internals
         thumbnailImageView.snp.makeConstraints {

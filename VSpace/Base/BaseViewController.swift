@@ -7,6 +7,7 @@
 
 import UIKit
 import RxSwift
+import SnapKit
 
 class BaseViewController: UIViewController {
 
@@ -58,5 +59,49 @@ class BaseViewController: UIViewController {
         alert.addAction(confirmAction)
 
         present(alert, animated: true)
+    }
+
+    // MARK: - Toast Helper
+
+    /// 화면 하단에 잠시 떴다가 사라지는 토스트 메시지를 표시합니다
+    /// - Parameters:
+    ///   - message: 표시할 메시지
+    ///   - duration: 메시지가 유지되는 시간 (기본 2초)
+    func showToast(_ message: String, duration: TimeInterval = 2.0) {
+        let container = UIView()
+        container.backgroundColor = UIColor.vsPrimary.withAlphaComponent(0.9)
+        container.layer.cornerRadius = 12
+        container.alpha = 0
+
+        let label = UILabel()
+        label.text = message
+        label.font = .pretendard(.medium, size: 14)
+        label.textColor = .vsWhite
+        label.textAlignment = .center
+        label.numberOfLines = 0
+
+        container.addSubview(label)
+        view.addSubview(container)
+
+        label.snp.makeConstraints {
+            $0.top.bottom.equalToSuperview().inset(12)
+            $0.leading.trailing.equalToSuperview().inset(20)
+        }
+        container.snp.makeConstraints {
+            $0.leading.trailing.equalToSuperview().inset(40)
+            $0.bottom.equalTo(view.safeAreaLayoutGuide).inset(40)
+        }
+
+        UIView.animate(withDuration: 0.25, animations: {
+            container.alpha = 1
+        }, completion: { _ in
+            UIView.animate(
+                withDuration: 0.25,
+                delay: duration,
+                options: [],
+                animations: { container.alpha = 0 },
+                completion: { _ in container.removeFromSuperview() }
+            )
+        })
     }
 }

@@ -1767,6 +1767,76 @@
         }
       }
     },
+    "shareImage.cardText.format" : {
+      "comment" : "%1$@ = acquired date, %2$@ = duration, %3$@ = ability, %4$@ = Korean particle (을/를) for ability, %5$@ = keepsake name, %6$@ = Korean particle (을/를) for name",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Since %1$@, for %2$@, %3$@ cared for %5$@ before letting it go."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@부터 %2$@동안\n%3$@%4$@해준 %5$@%6$@ 보내주다."
+          }
+        }
+      }
+    },
+    "shareImage.cardText.formatWithoutDate" : {
+      "comment" : "%1$@ = default duration phrase, %2$@ = ability, %3$@ = Korean particle (을/를) for ability, %4$@ = keepsake name, %5$@ = Korean particle (을/를) for name",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "For %1$@, %2$@ cared for %4$@ before letting it go."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@\n%2$@%3$@해준 %4$@%5$@보내주다."
+          }
+        }
+      }
+    },
+    "shareImage.toast.saved" : {
+      "comment" : "Toast shown after the user saves the shared image to Photos",
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved to Photos"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진에 저장했습니다"
+          }
+        }
+      }
+    },
+    "shareImage.toast.shared" : {
+      "comment" : "Toast shown after the user completes sharing the image via any other activity",
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shared"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공유했습니다"
+          }
+        }
+      }
+    },
     "text_input.ability.placeholder" : {
       "localizations" : {
         "en" : {
